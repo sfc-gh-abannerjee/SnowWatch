@@ -1,0 +1,8 @@
+definition_version: 1
+streamlit:
+  name: ACCOUNT_GOVERNANCE.APPS.SNOWWATCH
+  stage: streamlit
+  query_warehouse: GOVERNANCE_WH
+  main_file: streamlit/snowwatch_app.py
+  title: "SnowWatch - Account Monitor"
+
