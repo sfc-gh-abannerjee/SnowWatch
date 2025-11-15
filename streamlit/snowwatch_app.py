@@ -4,13 +4,13 @@
 
 import streamlit as st
 import streamlit.components.v1 as components
-from snowflake.snowpark.context import get_active_session
 import pandas as pd
 from datetime import datetime, timedelta
 import altair as alt
 import time
 
 # Snowflake session management
+from snowflake.snowpark.context import get_active_session
 # Import the Material Symbols font library via CSS link
 st.markdown(
     '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
