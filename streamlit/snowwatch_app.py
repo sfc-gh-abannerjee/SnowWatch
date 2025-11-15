@@ -10,13 +10,7 @@ from datetime import datetime, timedelta
 import altair as alt
 import time
 
-# Import Material Symbols font BEFORE set_page_config (critical for SiS)
-st.markdown(
-    '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
-    unsafe_allow_html=True
-)
-
-# Page configuration
+# Page configuration - MUST be first Streamlit command
 st.set_page_config(
     page_title="SnowWatch | Snowflake Account Monitor",
     page_icon="❄️",
@@ -528,17 +522,9 @@ def calculate_hourly_trend():
     except Exception as e:
         return "stable", 0
 
-# App header with icon
-st.markdown('''
-<div class="main-header">
-    <span class="material-symbols-outlined" style="font-size: 3rem; vertical-align: middle;">cloud</span> 
-    SnowWatch
-</div>
-''', unsafe_allow_html=True)
-st.markdown(
-    '<div class="sub-header">Real-time monitoring and cost governance for your Snowflake Data Cloud</div>',
-    unsafe_allow_html=True
-)
+# App header with Material Symbol in markdown (works in SiS)
+st.markdown('<h1 class="app-title">:material/ac_unit: SnowWatch</h1>', unsafe_allow_html=True)
+st.markdown("**Real-time monitoring and cost governance for your Snowflake Data Cloud**")
 
 # ==================================================
 # SIDEBAR - Enhanced Configuration & Controls
@@ -716,19 +702,17 @@ st.sidebar.caption("💡 **Tip:** Enable automation to continuously monitor and 
 # MAIN TABS
 # ==================================================
 tab1, tab2, tab3, tab4 = st.tabs([
-    "📊 Dashboard",
-    "💳 Credits",
-    "🏭 Warehouses",
-    "💡 Insights"
+    ":material/dashboard: Dashboard",
+    ":material/credit_card: Credits",
+    ":material/warehouse: Warehouses",
+    ":material/lightbulb: Insights"
 ])
 
 # ==================================================
 # TAB 1: ENHANCED DASHBOARD
 # ==================================================
 with tab1:
-    st.markdown('''
-    <h2><span class="material-symbols-outlined" style="vertical-align: middle; font-size: 2rem;">monitoring</span> Account Health Dashboard</h2>
-    ''', unsafe_allow_html=True)
+    st.markdown('<h2>:material/monitor_heart: Account Health Dashboard</h2>', unsafe_allow_html=True)
     
     # Resource Monitor Status
     try:
@@ -818,55 +802,6 @@ with tab1:
             """
             st.markdown(progress_html, unsafe_allow_html=True)
             
-            progress_html = f"""
-            <div style="
-                width: 100%;
-                height: 40px;
-                background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));
-                border-radius: 20px;
-                border: 1px solid rgba(255,255,255,0.5);
-                overflow: hidden;
-                position: relative;
-                backdrop-filter: blur(10px);
-            ">
-                <div style="
-                    width: {min(pct_used, 100)}%;
-                    height: 100%;
-                    background: linear-gradient(90deg, 
-                        {'#4CAF50' if pct_used < 50 else '#FF9F36' if pct_used < 80 else '#F44336'} 0%,
-                        {'#66BB6A' if pct_used < 50 else '#FFB74D' if pct_used < 80 else '#EF5350'} 100%);
-                    transition: width 0.3s ease;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    color: white;
-                    font-weight: 600;
-                    font-size: 0.9rem;
-                ">
-                    {pct_used:.1f}%
-                </div>
-                <div style="
-                    position: absolute;
-                    top: 0;
-                    left: 80%;
-                    width: 2px;
-                    height: 100%;
-                    background: rgba(255,255,255,0.5);
-                    box-shadow: 0 0 10px rgba(255,159,54,0.5);
-                "></div>
-                <div style="
-                    position: absolute;
-                    top: -25px;
-                    left: 80%;
-                    transform: translateX(-50%);
-                    font-size: 0.75rem;
-                    color: #FF9F36;
-                    font-weight: 600;
-                ">NOTIFY</div>
-            </div>
-            """
-            st.markdown(progress_html, unsafe_allow_html=True)
-            
     except Exception as e:
         st.error(f"Error fetching resource monitor: {str(e)}")
     
@@ -876,7 +811,7 @@ with tab1:
     col1, col2 = st.columns(2)
     
     with col1:
-        st.markdown('<h4><span class="material-symbols-outlined" style="vertical-align: middle;">notifications</span> Alert Status (24h)</h4>', unsafe_allow_html=True)
+        st.markdown('<h4>:material/notifications_active: Alert Status (24h)</h4>', unsafe_allow_html=True)
         try:
             alerts = session.sql("""
                 SELECT 
@@ -911,7 +846,7 @@ with tab1:
             st.info("No alerts logged")
     
     with col2:
-        st.markdown('<h4><span class="material-symbols-outlined" style="vertical-align: middle;">factory</span> Warehouse State</h4>', unsafe_allow_html=True)
+        st.markdown('<h4>:material/domain: Warehouse State</h4>', unsafe_allow_html=True)
         try:
             session.sql("SHOW WAREHOUSES").collect()
             wh_summary = session.sql("""
@@ -941,7 +876,7 @@ with tab1:
     st.markdown("---")
     
     # Enhanced Quick Statistics
-    st.markdown('''<h3><span class="material-symbols-outlined" style="vertical-align: middle;">bar_chart</span> Quick Statistics</h3>''', unsafe_allow_html=True)
+    st.markdown('<h3>:material/query_stats: Quick Statistics</h3>', unsafe_allow_html=True)
     
     # Time window selector
     stat_window = st.selectbox(
@@ -990,9 +925,7 @@ with tab1:
 # TAB 2: CREDITS TAB
 # ==================================================
 with tab2:
-    st.markdown('''
-    <h2><span class="material-symbols-outlined" style="vertical-align: middle; font-size: 2rem;">credit_card</span> Credit Usage Analysis</h2>
-    ''', unsafe_allow_html=True)
+    st.markdown('<h2>:material/credit_card: Credit Usage Analysis</h2>', unsafe_allow_html=True)
     
     # Time period selector
     col1, col2 = st.columns([3, 1])
@@ -1118,9 +1051,7 @@ with tab2:
 # TAB 3: WAREHOUSES TAB
 # ==================================================
 with tab3:
-    st.markdown('''
-    <h2><span class="material-symbols-outlined" style="vertical-align: middle; font-size: 2rem;">warehouse</span> Warehouse Management</h2>
-    ''', unsafe_allow_html=True)
+    st.markdown('<h2>:material/warehouse: Warehouse Management</h2>', unsafe_allow_html=True)
     
     # Search and filter controls
     col1, col2, col3 = st.columns([2, 2, 1])
@@ -1245,9 +1176,7 @@ with tab3:
 # TAB 4: INSIGHTS TAB  
 # ==================================================
 with tab4:
-    st.markdown('''
-    <h2><span class="material-symbols-outlined" style="vertical-align: middle; font-size: 2rem;">insights</span> Cost Optimization Insights</h2>
-    ''', unsafe_allow_html=True)
+    st.markdown('<h2>:material/lightbulb: Cost Optimization Insights</h2>', unsafe_allow_html=True)
     
     # Get optimization recommendations
     try:
