@@ -530,9 +530,8 @@ def calculate_hourly_trend():
     except Exception as e:
         return "stable", 0
 
-# App header with Material Symbol - using triple quotes like SnowProspect
-st.markdown("""<h1 class="app-title">:material/ac_unit: SnowWatch</h1>
-""", unsafe_allow_html=True)
+# App header - use st.title with Material Symbol (not HTML)
+st.title(":material/ac_unit: SnowWatch")
 st.markdown("**Real-time monitoring and cost governance for your Snowflake Data Cloud**")
 
 # ==================================================
@@ -721,8 +720,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
 # TAB 1: ENHANCED DASHBOARD
 # ==================================================
 with tab1:
-    st.markdown("""<h2>:material/monitor_heart: Account Health Dashboard</h2>
-    """, unsafe_allow_html=True)
+    st.subheader(":material/monitor_heart: Account Health Dashboard")
     
     # Resource Monitor Status
     try:
@@ -821,8 +819,7 @@ with tab1:
     col1, col2 = st.columns(2)
     
     with col1:
-        st.markdown("""<h4>:material/notifications_active: Alert Status (24h)</h4>
-        """, unsafe_allow_html=True)
+        st.markdown("#### :material/notifications_active: Alert Status (24h)")
         try:
             alerts = session.sql("""
                 SELECT 
@@ -857,8 +854,7 @@ with tab1:
             st.info("No alerts logged")
     
     with col2:
-        st.markdown("""<h4>:material/domain: Warehouse State</h4>
-        """, unsafe_allow_html=True)
+        st.markdown("#### :material/domain: Warehouse State")
         try:
             session.sql("SHOW WAREHOUSES").collect()
             wh_summary = session.sql("""
@@ -888,8 +884,7 @@ with tab1:
     st.markdown("---")
     
     # Enhanced Quick Statistics
-    st.markdown("""<h3>:material/query_stats: Quick Statistics</h3>
-    """, unsafe_allow_html=True)
+    st.markdown("### :material/query_stats: Quick Statistics")
     
     # Time window selector
     stat_window = st.selectbox(
@@ -938,8 +933,7 @@ with tab1:
 # TAB 2: CREDITS TAB
 # ==================================================
 with tab2:
-    st.markdown("""<h2>:material/credit_card: Credit Usage Analysis</h2>
-    """, unsafe_allow_html=True)
+    st.subheader(":material/credit_card: Credit Usage Analysis")
     
     # Time period selector
     col1, col2 = st.columns([3, 1])
@@ -1065,8 +1059,7 @@ with tab2:
 # TAB 3: WAREHOUSES TAB
 # ==================================================
 with tab3:
-    st.markdown("""<h2>:material/warehouse: Warehouse Management</h2>
-    """, unsafe_allow_html=True)
+    st.subheader(":material/warehouse: Warehouse Management")
     
     # Search and filter controls
     col1, col2, col3 = st.columns([2, 2, 1])
@@ -1191,8 +1184,7 @@ with tab3:
 # TAB 4: INSIGHTS TAB  
 # ==================================================
 with tab4:
-    st.markdown("""<h2>:material/lightbulb: Cost Optimization Insights</h2>
-    """, unsafe_allow_html=True)
+    st.subheader(":material/lightbulb: Cost Optimization Insights")
     
     # Get optimization recommendations
     try:
