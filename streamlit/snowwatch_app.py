@@ -10,7 +10,16 @@ from datetime import datetime, timedelta
 import altair as alt
 import time
 
-# Page configuration - MUST be first Streamlit command
+# Snowflake session management
+# Import the Material Symbols font library via CSS link
+st.markdown(
+    '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
+    unsafe_allow_html=True
+)
+
+st.cache_data.clear()
+st.cache_resource.clear()
+# Page configuration
 st.set_page_config(
     page_title="SnowWatch | Snowflake Account Monitor",
     page_icon="❄️",
@@ -20,12 +29,6 @@ st.set_page_config(
 
 # Get Snowpark session
 session = get_active_session()
-
-# Import the Material Symbols font library via CSS link (AFTER set_page_config)
-st.markdown(
-    '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
-    unsafe_allow_html=True
-)
 
 # Initialize session state for caching and refresh
 if 'last_refresh' not in st.session_state:
