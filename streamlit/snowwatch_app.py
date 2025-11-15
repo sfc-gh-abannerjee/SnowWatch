@@ -10,13 +10,16 @@ from datetime import datetime, timedelta
 import altair as alt
 import time
 
-# Import the Material Symbols font library via CSS link - MUST be before set_page_config
+# Import the Material Symbols font library via CSS link
 st.markdown(
     '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
     unsafe_allow_html=True
 )
+# Clear caches (these don't count as "first command" for set_page_config)
+st.cache_data.clear()
+st.cache_resource.clear()
 
-# Page configuration
+# Page configuration - MUST be first Streamlit command
 st.set_page_config(
     page_title="SnowWatch | Snowflake Account Monitor",
     page_icon="❄️",
