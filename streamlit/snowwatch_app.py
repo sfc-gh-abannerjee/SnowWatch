@@ -11,12 +11,8 @@ import time
 
 # Snowflake session management
 from snowflake.snowpark.context import get_active_session
-# Import the Material Symbols font library via CSS link
-st.markdown(
-    '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
-    unsafe_allow_html=True
-)
-# Page configuration
+
+# Page configuration - MUST be first Streamlit command
 st.set_page_config(
     page_title="SnowWatch | Snowflake Account Monitor",
     page_icon="❄️",
@@ -26,6 +22,12 @@ st.set_page_config(
 
 # Get Snowpark session
 session = get_active_session()
+
+# Import the Material Symbols font library via CSS link (AFTER set_page_config)
+st.markdown(
+    '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
+    unsafe_allow_html=True
+)
 
 # Initialize session state for caching and refresh
 if 'last_refresh' not in st.session_state:
