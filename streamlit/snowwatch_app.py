@@ -16,9 +16,6 @@ st.markdown(
     '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
     unsafe_allow_html=True
 )
-
-st.cache_data.clear()
-st.cache_resource.clear()
 # Page configuration
 st.set_page_config(
     page_title="SnowWatch | Snowflake Account Monitor",
