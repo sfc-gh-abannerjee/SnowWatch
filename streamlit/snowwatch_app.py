@@ -5,14 +5,14 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, date, timedelta
 import altair as alt
 import time
 
 # Snowflake session management
 from snowflake.snowpark.context import get_active_session
-
-# Page configuration - MUST be first Streamlit command
+    
+# Page configuration 
 st.set_page_config(
     page_title="SnowWatch | Snowflake Account Monitor",
     page_icon="❄️",
@@ -20,14 +20,32 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Get Snowpark session
-session = get_active_session()
-
 # Import the Material Symbols font library via CSS link (AFTER set_page_config)
 st.markdown(
     '<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">',
     unsafe_allow_html=True
 )
+
+st.cache_data.clear()
+st.cache_resource.clear()
+
+try:
+    SNOWFLAKE_SESSION = get_active_session()
+except Exception as e:
+    SNOWFLAKE_SESSION = None
+    print(f"Warning: Could not get Snowflake session: {e}")
+
+def get_snowflake_session():
+    """Get Snowflake session using Streamlit in Snowflake native connection.
+    
+    Returns the session obtained at module load time. This pattern ensures
+    the session is available in callbacks which run before the main script.
+    
+    CRITICAL: Does NOT call st.error() or any Streamlit widget.
+    Calling st.error() here would trigger a rerun and wipe session state!
+    """
+    return SNOWFLAKE_SESSION
+
 
 # Initialize session state for caching and refresh
 if 'last_refresh' not in st.session_state:
@@ -40,23 +58,8 @@ if 'refresh_interval' not in st.session_state:
 # Enhanced CSS with advanced glassmorphism
 st.markdown("""
 <style>
-    /* Material Symbols Styling */
-    .material-symbols-outlined {
-        font-family: 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-smoothing: antialiased;
-        vertical-align: middle;
-    }
-    
+   
+ 
     /* Snowflake Brand Colors + Glass Effects */
     :root {
         --snowflake-blue: #29B5E8;
@@ -68,53 +71,34 @@ st.markdown("""
         --glass-shadow: rgba(31, 38, 135, 0.07);
     }
     
-    /* Advanced Glassmorphism Background with Iridescence */
-    .main {
+    .app-title { 
+        display:block;
+        text-align: center;
+        font-size: 3rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        -moz-osx-font-smoothing: grayscale;
+        font-feature-settings: 'liga'; /* You had this, which is correct */
         background: linear-gradient(135deg, 
-            rgba(232, 244, 248, 0.9) 0%, 
-            rgba(240, 248, 251, 0.95) 50%,
-            rgba(225, 242, 250, 0.9) 100%);
-        background-attachment: fixed;
-    }
-    
-    .main::before {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: radial-gradient(circle at 20% 50%, rgba(41, 181, 232, 0.05) 0%, transparent 50%),
-                    radial-gradient(circle at 80% 80%, rgba(113, 211, 220, 0.05) 0%, transparent 50%);
-        pointer-events: none;
-        z-index: 0;
-    }
-    
-    
-    /* Enhanced Header with Iridescent Glow */
-    .main-header {
-        color: var(--snowflake-blue);
-        font-family: 'Texta', 'Lato', sans-serif;
-        font-weight: 900;
-        font-size: 3.5rem;
-        margin-bottom: 0.5rem;
-        text-shadow: 0 0 20px rgba(41, 181, 232, 0.3),
-                     0 2px 8px rgba(41, 181, 232, 0.2);
-        letter-spacing: -1px;
-        background: linear-gradient(135deg, #29B5E8 0%, #71D3DC 100%);
+            #667eea 0%, 
+            #764ba2 20%, 
+            #f093fb 40%, 
+            #667eea 60%, 
+            #4facfe 80%, 
+            #00f2fe 100%);
+        background-size: 200% 200%;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+        animation: iridescent 8s ease infinite;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        filter: drop-shadow(0 4px 20px rgba(147, 51, 234, 0.3));
     }
     
-    .sub-header {
-        color: var(--mid-blue);
-        font-family: 'Lato', sans-serif;
-        font-size: 1.2rem;
-        font-weight: 400;
-        margin-bottom: 2rem;
-        opacity: 0.85;
-    }
+ 
     
     /* Ultra-Glass Cards with Iridescence */
     .glass-card {
@@ -204,9 +188,6 @@ st.markdown("""
         box-shadow: 4px 0 24px rgba(31, 38, 135, 0.05);
     }
     
-    section[data-testid="stSidebar"] > div {
-        background: transparent;
-    }
     
     /* Premium Buttons with Glass Effect */
     .stButton button {
@@ -470,6 +451,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+st.markdown("""<span class="app-title">:material/ac_unit: SnowWatch</span>""",unsafe_allow_html=True)
+
 # Helper function to format timestamps
 def format_timestamp(dt):
     """Format datetime for display"""
@@ -491,6 +474,7 @@ def get_progress_color(percentage):
 @st.cache_data(ttl=60)
 def calculate_hourly_trend():
     """Calculate hour-over-hour trend"""
+    session = get_snowflake_session()
     try:
         trend_data = session.sql("""
             WITH hourly_usage AS (
@@ -531,7 +515,8 @@ def calculate_hourly_trend():
         return "stable", 0
 
 # App header - use st.title with Material Symbol (not HTML)
-st.title(":material/ac_unit: SnowWatch")
+
+
 st.markdown("**Real-time monitoring and cost governance for your Snowflake Data Cloud**")
 
 # ==================================================
@@ -581,6 +566,8 @@ grace_period = st.sidebar.slider(
 
 # Daily credit quota editor
 st.sidebar.markdown("### 💰 Credit Quota Settings")
+
+session = get_snowflake_session()
 
 # Get current quota from resource monitor
 try:
@@ -721,6 +708,8 @@ tab1, tab2, tab3, tab4 = st.tabs([
 # ==================================================
 with tab1:
     st.subheader(":material/monitor_heart: Account Health Dashboard")
+
+    session = get_snowflake_session()
     
     # Resource Monitor Status
     try:
@@ -1060,6 +1049,8 @@ with tab2:
 # ==================================================
 with tab3:
     st.subheader(":material/warehouse: Warehouse Management")
+
+    session = get_snowflake_session()
     
     # Search and filter controls
     col1, col2, col3 = st.columns([2, 2, 1])
@@ -1093,7 +1084,7 @@ with tab3:
             if not wh_df.empty:
                 # Apply search filter
                 if search_term:
-                    wh_df = wh_df[wh_df['warehouse_name'].str.contains(search_term, case=False, na=False)]
+                    wh_df = wh_df[wh_df['WAREHOUSE_NAME'].str.contains(search_term, case=False, na=False)]
                 
                 # Summary metrics
                 col1, col2, col3, col4 = st.columns(4)
@@ -1115,7 +1106,7 @@ with tab3:
                 st.markdown("### 📋 Warehouse Inventory")
                 
                 for idx, row in wh_df.iterrows():
-                    wh_name = row['warehouse_name']
+                    wh_name = row['WAREHOUSE_NAME']
                     wh_state = row['state']
                     wh_size = row['size']
                     
